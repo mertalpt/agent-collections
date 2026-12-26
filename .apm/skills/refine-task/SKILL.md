@@ -100,6 +100,9 @@ explicitly leave deferred questions in the task.
 * Surface blockers early; they can force a change of strategy.
 * Surface conflicts early; unidentified conflicts waste time later.
 * Make trade-offs explicit and let the user decide between them.
+* When the task will settle a choice that needs a decision record, as the
+`decision-records` instruction describes, name the record in the acceptance
+criteria and leave its content to design or implementation.
 
 ### Do Not
 
