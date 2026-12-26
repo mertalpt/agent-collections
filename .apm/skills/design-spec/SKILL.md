@@ -304,7 +304,9 @@ including trust boundaries._
 
 ## Decisions
 _Numbered list of significant decisions. Each item with the decision, its
-rationale, and the alternatives considered with why they were rejected._
+rationale, and the alternatives considered with why they were rejected. Mark
+each decision that needs a decision record, as the `decision-records`
+instruction describes._
 
 ## Cross-Cutting Concerns
 _Bullet list covering security, performance, error handling, observability,

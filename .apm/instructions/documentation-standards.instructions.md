@@ -72,8 +72,9 @@ propose it.
 * **Code comment:** why this line is as it is, economical, for a competent
 reader. Rename before you comment: a better name often removes the need. No
 commented-out code, no change history, and no decorative dividers. A
-localized detail is a comment; a choice that locks in an architecture is a
-decision record where the repository keeps them, otherwise the pull request.
+localized detail is a comment. A choice that locks in an architecture is not:
+it goes in a decision record, as the `decision-records` instruction
+describes, or in the pull request where the repository keeps none.
 * **Commit:** what changed, high-level, describing the present state. The
 subject follows Conventional Commits, in the imperative, at most 72
 characters. The body is optional and absent by default; when present, it is a

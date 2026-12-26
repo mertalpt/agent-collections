@@ -1,5 +1,5 @@
 ---
-description: "Read and follow the decision records a repository keeps before changing what they govern."
+description: "Read, follow, and propose the decision records a repository keeps."
 applyTo: "**"
 ---
 
@@ -16,6 +16,11 @@ can look correct on its own.
 * Follow them. When a change would contradict a record, or a record no longer
 matches the code, stop and raise it instead of working around it: whether the
 decision or the change gives way is the user's decision.
+* When work settles a choice that the code will not show and that someone
+could reasonably undo, such as one that locks in an architecture, propose a
+record for it in the same change set. Propose it while the work is being
+defined or designed, not after it is approved, so the record is reviewed
+together with the choice.
 * Add, change, or remove records only as the repository's convention
 describes, in its contributor docs, instructions, or the tooling that checks
 them. Conventions differ, such as whether a record may be edited after it is
