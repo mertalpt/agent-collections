@@ -47,6 +47,10 @@ owner rather than reproducing it; naming a path or identifier is fine, but a
 pasted block of code or output is not the explanation. An exact identifier or
 error string may be quoted when it is itself the fact.
 
+When a fix removes a behavior, remove its documentation from durable docs and
+comments rather than describing the old behavior. Keep only what still holds
+after the fix, such as the general symptom and how to diagnose it.
+
 Each fact has one home; the rest link to it. A link may target only an owner
 of the fact that is followable as described above, such as a decision record,
 a doc, or an upstream identifier or path, never a peer source file or a symbol
@@ -66,6 +70,13 @@ list item on one line.
 Do not audit existing code for missing docs unless asked, but document a
 hard-won gotcha when you hit one in code the task changes; otherwise,
 propose it.
+
+An artifact follows the conventions in force when it was written. Read it on
+those terms, and do not flag or migrate its form as a side effect, so that
+adopting a convention does not turn every later task into a migration. Small
+edits keep its form; a rewrite adopts the current one. When an old artifact
+asks for work that current rules would do differently, current rules win:
+restate the work and confirm it with the user.
 
 ## Per-Artifact Rules
 
@@ -95,6 +106,12 @@ reviewer how to test the change; it is not a report of how you tested it.
 When a section's purpose is unclear, it is the user's decision.
 * **Agent instruction:** state each rule with its scope and its reason, so
 an agent can tell where it holds. A rule without either reads as universal.
+Place each rule at the widest scope where it always holds, such as every
+project, one repository, one directory, or one environment: wider, it is
+wrong somewhere; narrower, it must be repeated or goes missing. Prefer
+changing the environment or configuration so that the rule is not needed,
+such as installing a missing tool instead of writing a rule about its
+absence.
 * **Issue:** a problem or goal, not a fix. It may list possible approaches;
 when the fix is already known, propose a pull request instead. Use the
 repository's issue template for the issue's kind when it has one, keep its
