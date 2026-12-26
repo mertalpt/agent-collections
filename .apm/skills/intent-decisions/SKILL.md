@@ -33,6 +33,9 @@ everything between the base and `HEAD`, working tree included.
 
 ## Template
 
+Fill each section as the **Decision record** item of the
+`documentation-standards` instruction describes; a section may be one line.
+
 ```markdown
 # <Topic>
 

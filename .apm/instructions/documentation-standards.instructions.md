@@ -84,6 +84,10 @@ says otherwise.
 * **Pull request:** why the change was made, and what is useful to know for
 future changes. Use the repository's pull request template when it has one,
 and keep its sections.
+* **Decision record:** only constraints that the code and the docs that own
+them do not show, and that a future change to the governed files could break.
+A section may be a single line. The story of the change that adds or edits a
+record goes in the pull request.
 * **Template:** write each section for the reader it addresses, as its
 heading and guidance define it. A "Test instructions" section tells a
 reviewer how to test the change; it is not a report of how you tested it.
