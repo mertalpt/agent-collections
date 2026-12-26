@@ -311,24 +311,27 @@ def audit_errors(rows: list[Row], changes: list[str]) -> list[str]:
     return errors
 
 
-def reference_targets(path: str, text: str) -> set[str]:
+def reference_targets(path: str, text: str) -> set[tuple[str, str]]:
     """Returns the repository paths of Markdown files `text` refers to.
 
-    A reference counts when it resolves relative to the referring file or
-    to the repository root.
+    A reference may be relative to the referring file or to the repository
+    root, so each one yields both readings.
 
     Args:
         path: The referring file's repository path.
         text: Its content.
 
     Returns:
-        The normalized candidate paths.
+        For each reference, its normalized path relative to the referring
+        file and relative to the root.
     """
-    targets = set()
-    for token in MD_PATH.findall(text):
-        for candidate in (posixpath.join(posixpath.dirname(path), token), token.lstrip("/")):
-            targets.add(posixpath.normpath(candidate))
-    return targets
+    return {
+        (
+            posixpath.normpath(posixpath.join(posixpath.dirname(path), token)),
+            posixpath.normpath(token.lstrip("/")),
+        )
+        for token in MD_PATH.findall(text)
+    }
 
 
 def without_changelog(text: str) -> str:
@@ -352,16 +355,19 @@ def without_code(text: str) -> str:
     return "\n".join(kept)
 
 
-def dangling(texts: dict[str, str], decisions: str, records: set[str]) -> list[tuple[str, str]]:
+def dangling(texts: dict[str, str], decisions: str, records: set[str], files: set[str]) -> list[tuple[str, str]]:
     """Finds references to records that do not exist.
 
     Markdown files are read without their code, so documents can show example
-    record paths as code; other files are read whole.
+    record paths as code; other files are read whole. A reference that names
+    an existing file under either reading, such as a bare `CONTEXT.md` in a
+    record, is not reported.
 
     Args:
         texts: File contents by repository path.
         decisions: The decisions directory.
         records: The paths of the records that exist.
+        files: The paths of all files that exist.
 
     Returns:
         `(referring path, missing record)` pairs, sorted.
@@ -372,9 +378,12 @@ def dangling(texts: dict[str, str], decisions: str, records: set[str]) -> list[t
             text = without_changelog(text)
         if path.endswith(".md"):
             text = without_code(text)
-        for target in reference_targets(path, text):
-            if posixpath.dirname(target) == decisions and target not in records:
-                found.add((path, target))
+        for readings in reference_targets(path, text):
+            if any(target in files for target in readings):
+                continue
+            for target in readings:
+                if posixpath.dirname(target) == decisions and target not in records:
+                    found.add((path, target))
     return sorted(found)
 
 
@@ -551,7 +560,8 @@ def check(config: Config, conf_path: str, base: str) -> list[str]:
     mentioning = git("grep", "-l", "-I", "--untracked", "-F", "-e", name, ok=(0, 1)).splitlines()
     mentioning = [path for path in mentioning if not governed(config.references_exclude, [path])]
     texts = {path: read(path) for path in {*mentioning, *records} if os.path.isfile(path)}
-    for path, target in dangling(texts, config.decisions, set(records)):
+    existing = {path for path in files if os.path.isfile(path)}
+    for path, target in dangling(texts, config.decisions, set(records), existing):
         errors.append(f"{path}: refers to {target}, which does not exist")
     base_conf = show(base, conf_path) if not os.path.isabs(conf_path) else None
     old = parse_config(base_conf).decisions
