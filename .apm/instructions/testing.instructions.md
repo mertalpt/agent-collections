@@ -38,8 +38,9 @@ where it should not go. It earns a test even when unlikely.
 missing dependency, or a refused operation produces the intended error.
 Edge cases the task or design does not settle are the user's decision, as
 described in the `working-agreement` instruction; so are their tests.
-* A bug fix comes with a test that fails without the fix. Run it once
-before applying the fix to confirm.
+* A bug fix comes with a test that fails without the fix when the fixed
+behavior earns a test under "What Earns a Test". Run it once without the fix
+to confirm it fails.
 * Test your use of a dependency, not the dependency. Do not test that a
 database stores what an `INSERT` writes. Do test an endpoint that wraps the
 `INSERT`: the test covers your configuration, connection, permissions, and
