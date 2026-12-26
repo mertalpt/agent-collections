@@ -91,7 +91,8 @@ the end of the record and holds exactly this table, newest row first:
 * **References:** `check` fails when a file refers to a record that does not
 exist. A reference is a path ending in `.md` that resolves, relative to the
 referring file or to the repository root, to a file in the decisions
-directory. In Markdown files, text inside inline code and fenced code blocks
+directory, unless the other reading names an existing file, as a bare
+`CONTEXT.md` in a record does. In Markdown files, text inside inline code and fenced code blocks
 does not count, so write example paths as code and real references as links
 or plain text. In other files, such as source code, every path counts;
 exempt files that hold fixture paths with `references.exclude`. A record's

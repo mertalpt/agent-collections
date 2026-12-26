@@ -138,7 +138,7 @@ class DanglingTest(unittest.TestCase):
             "intent/decisions/kept.md": "Unlike [gone](gone.md)." + record(rows=((HASH_A, "Merged gone.md here."),)),
             "src/app.py": "# https://example.com/intent/decisions/gone.md",
         }
-        found = adr.dangling(texts, "intent/decisions", {"intent/decisions/kept.md"})
+        found = adr.dangling(texts, "intent/decisions", {"intent/decisions/kept.md"}, set(texts))
         self.assertEqual(
             found,
             [
@@ -148,6 +148,13 @@ class DanglingTest(unittest.TestCase):
             ],
         )
 
+    def test_accepts_a_bare_name_that_exists_at_the_root(self):
+        texts = {"intent/decisions/kept.md": "Terms are in CONTEXT.md, unlike gone.md."}
+        files = {"CONTEXT.md", "intent/decisions/kept.md"}
+        self.assertEqual(
+            adr.dangling(texts, "intent/decisions", {"intent/decisions/kept.md"}, files),
+            [("intent/decisions/kept.md", "intent/decisions/gone.md")],
+        )
 
     def test_ignores_code_in_markdown_but_not_in_other_files(self):
         example = "Use `intent/decisions/example.md`.\n\n  ```\n  intent/decisions/example.md\n  ```\n"
@@ -156,7 +163,7 @@ class DanglingTest(unittest.TestCase):
             "src/app.py": "# See intent/decisions/real.md.\n",
         }
         self.assertEqual(
-            adr.dangling(texts, "intent/decisions", set()),
+            adr.dangling(texts, "intent/decisions", set(), set(texts)),
             [("docs/guide.md", "intent/decisions/real.md"), ("src/app.py", "intent/decisions/real.md")],
         )
 
@@ -171,7 +178,7 @@ class DanglingTest(unittest.TestCase):
         for deployed, source in shipped.items():
             with open(source, encoding="utf-8") as f:
                 texts[deployed] = f.read()
-        self.assertEqual(adr.dangling(texts, "intent/decisions", set()), [])
+        self.assertEqual(adr.dangling(texts, "intent/decisions", set(), set(texts)), [])
 
 
 class ParseConfigTest(unittest.TestCase):
@@ -388,6 +395,12 @@ class CheckTest(unittest.TestCase):
             "README.md: refers to intent/decisions/topic.md, which does not exist",
             "intent/decisions/other.md: refers to intent/decisions/topic.md, which does not exist",
         )
+
+    def test_accepts_a_bare_name_of_a_root_file(self):
+        repo = Repo(self)
+        repo.write("CONTEXT.md", "Glossary.\n")
+        repo.write("intent/decisions/terms.md", record(decision="Terms are in CONTEXT.md."))
+        repo.assert_check(self)
 
     def test_skips_excluded_files_only_in_the_reference_check(self):
         repo = Repo(self)
