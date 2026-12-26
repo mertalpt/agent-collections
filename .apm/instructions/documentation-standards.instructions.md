@@ -111,7 +111,9 @@ project, one repository, one directory, or one environment: wider, it is
 wrong somewhere; narrower, it must be repeated or goes missing. Prefer
 changing the environment or configuration so that the rule is not needed,
 such as installing a missing tool instead of writing a rule about its
-absence.
+absence. Write the rule when the limit is deliberate, such as a sandbox
+without credentials, or when the environment is not yours to change, such as
+a contributor's machine.
 * **Issue:** a problem or goal, not a fix. It may list possible approaches;
 when the fix is already known, propose a pull request instead. Use the
 repository's issue template for the issue's kind when it has one, keep its
