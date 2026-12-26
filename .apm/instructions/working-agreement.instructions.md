@@ -93,6 +93,8 @@ When the user runs commands on your behalf:
 
 * Give one copy-pasteable block per step that runs top to bottom, with
 `echo` markers between sections so the output maps back to them.
+* Make each block self-contained: it defines every variable it uses and does
+not rely on an earlier block, so it can be rerun alone.
 * Before the block, explain its purpose in a few lines. After it, state the
 output to expect and what to do if it differs.
 * Put read-only checks before changes, and irreversible steps in their own
