@@ -27,6 +27,10 @@ dependencies:
   - git: parent
     path: .apm/instructions/secrets.instructions.md
   - git: parent
+    path: .apm/instructions/env-rules.instructions.md
+  - git: parent
+    path: .apm/skills/env-rules
+  - git: parent
     path: .apm/skills/brief
   - git: parent
     path: .apm/skills/interview
