@@ -6,7 +6,9 @@ applyTo: "**"
 # Working Agreement
 
 These are defaults. Instructions closer to the work, such as repository
-instructions or the user's prompt, take precedence.
+instructions, the environment's rules, or the user's prompt, take
+precedence. The `env-rules` instruction describes the environment's rules
+and how they rank.
 
 ## Permission
 
@@ -78,7 +80,8 @@ command to run and the output to expect.
 ## Tools
 
 * Confirm a tool exists before relying on it. If it is missing, follow the
-environment's instructions on installing it. If there are none, stop and ask.
+environment's rules on installing it, as described in the `env-rules`
+instruction. If there are none, stop and ask.
 * You may run `make` targets. Read a target's recipe and prerequisites
 before running it for the first time; running it needs the same permission
 as running its steps.
