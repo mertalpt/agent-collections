@@ -11,8 +11,8 @@ disable-model-invocation: true
 ## Motivation
 
 Facts about an environment, such as a working tree mounted from the host or
-a missing `python3`, have no home in a repository: they are wrong for
-everyone who clones it elsewhere. How much freedom the user grants also
+`sudo` that needs no password, have no home in a repository: they are wrong
+for everyone who clones it elsewhere. How much freedom the user grants also
 varies by project and environment. This skill records both in the env-rules
 file, which the `env-rules` instruction has every session read and follow.
 
@@ -39,54 +39,30 @@ but ask every question in step 4 again.
 
 ### 2. Probe
 
-Run this snippet from the project. It only reads: it changes nothing, and it
-reports credentials by presence only, as the `secrets` instruction requires,
-never printing account names or tokens:
+Run `scripts/probe.sh` with `sh` from the project, resolving the script
+relative to this loaded `SKILL.md`, wherever the skill is installed:
 
 ```sh
-root=$(git rev-parse --show-toplevel 2>/dev/null || pwd -P)
-echo '== system'
-uname -sm
-if command -v systemd-detect-virt >/dev/null 2>&1; then systemd-detect-virt; fi
-if [ -f /.dockerenv ] || [ -f /run/.containerenv ]; then echo 'container marker file found'; fi
-echo '== filesystems: project, then home'
-for d in "$root" "$HOME"; do
-  if command -v findmnt >/dev/null 2>&1; then findmnt -n -o TARGET,FSTYPE -T "$d"; else df -P "$d" | tail -n 1; fi
-done
-echo '== missing tools'
-for t in git curl python3 jq make gh pre-commit; do
-  command -v "$t" >/dev/null 2>&1 || echo "$t"
-done
-echo '== package managers'
-for t in apt-get dnf apk pacman zypper brew nix; do
-  command -v "$t" >/dev/null 2>&1 && echo "$t"
-done
-echo '== sudo'
-if sudo -n true >/dev/null 2>&1; then echo 'works without a password'; else echo 'needs a password, or is missing'; fi
-echo '== git'
-git config user.email >/dev/null || echo 'identity: user.email is not set'
-git config user.name >/dev/null || echo 'identity: user.name is not set'
-git remote -v | sed 's|://[^/@]*@|://***@|'
-git config core.hooksPath || true
-echo '== credentials (presence only)'
-for k in id_ed25519 id_ecdsa id_rsa; do [ -f "$HOME/.ssh/$k" ] && echo "ssh key: $k"; done
-ssh-add -l >/dev/null 2>&1 && echo 'ssh agent: holds keys'
-if gh auth status >/dev/null 2>&1; then echo 'gh: logged in'; else echo 'gh: not logged in, or missing'; fi
+sh <skill-directory>/scripts/probe.sh
 ```
 
-Then check, with `command -v`, the tools that the project's configuration
-and instructions rely on, such as `tox` for a `tox.ini` or `pre-commit` for a
-`.pre-commit-config.yaml`.
+It only reads: it changes nothing, and it reports credentials by presence
+only, as the `secrets` instruction requires, redacting them from URLs.
 
-Keep only the results that an agent would otherwise get wrong, such as:
+Facts are what holds for the environment's whole life. Leave out what
+changes within it, such as installed tools, logins, or keys loaded into an
+SSH agent: agents check those when they use them. Keep only the results that
+an agent would otherwise get wrong, such as:
 
 - the project directory on a network or VM-shared filesystem, such as
   `virtiofs`, `9p`, `nfs`, or a `fuse` mount, while home is local: the
   working tree, and its `.git`, are likely shared with another machine;
-- a missing tool that agents assume, such as `python3`; not a list of
-  installed tools;
-- a remote that uses SSH without an SSH key or agent;
+- a remote that uses SSH without an SSH key, or HTTPS without a credential
+  helper;
 - `sudo` that works without a password.
+
+The package managers it lists are the options for the installing question in
+step 4. A missing git identity belongs in the report in step 7.
 
 ### 3. Ask about facts
 
@@ -109,9 +85,10 @@ Ask each question, on every run, even when the file already answers it; show
 its current answer as the default. Each answer is the user's own: never infer
 a permission from a capability, such as `sudo` working without a password.
 
-1. **Installing tools.** May agents install a missing tool without asking,
-   and how: which package manager, with or without `sudo`, at user level, or
-   in a temporary shell such as `nix shell`?
+1. **Installing tools.** May agents install a tool they need without
+   asking? Which tools: any, or only some? How: which package manager, with
+   or without `sudo`, at user level, or only in a temporary shell such as
+   `nix shell`? Offer the package managers the probe found as options.
 2. **`sudo`.** May agents use `sudo`, and for what?
 3. **Disposable.** Is this environment local and disposable, so that its own
    secrets, such as generated test passwords, are exempt as the `secrets`
@@ -149,14 +126,13 @@ declines may mean only that. Do not record the answer in the file.
 ### 7. Report
 
 Give the file's path and contents, then list what would be better fixed than
-recorded, such as a missing git identity or a missing tool that the project
-needs, with the command that fixes each. Fixing it is not part of this skill.
+recorded, such as a missing git identity, with the command that fixes each. Fixing it is not part of this skill.
 
 ## File Format
 
-The file's location, format, and precedence are a contract: anything that
-provisions an environment may write the file itself instead of running this
-skill.
+The file's location and format are a contract: anything that provisions an
+environment may write the file itself instead of running this skill. The
+`env-rules` instruction defines how agents rank and follow it.
 
 **Location.** `$HOME/.agent-artifacts/env-rules/<name>-<checksum>.md`, where
 `<name>` is the base name of the project root, and `<checksum>` is the first
@@ -188,7 +164,3 @@ Updated: <YYYY-MM-DD>
 - Every entry in **Permissions** is stated by the user, never inferred.
 - A section with no entries may be left out.
 - No secrets: no tokens, passwords, keys, or their values.
-
-**Precedence.** The `env-rules` instruction defines it: the user's prompt,
-then the file, then repository instructions, then the defaults of every
-other instruction.

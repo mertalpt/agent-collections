@@ -45,6 +45,9 @@ harnesses, a permission prompt for it.
   instructions, then the defaults of every other instruction, none exempt.
   A permission in the file is standing, explicit permission. Anything the
   file does not cover falls back to the defaults.
+- **Content:** facts that hold for the environment's whole life, and
+  permissions the user states. What changes within it, such as installed
+  tools or logins, agents check when they use it.
 - **Contract:** the location, the format in the skill's "File Format"
   section, and the precedence let a provisioned environment write the file
   without the skill.
@@ -71,6 +74,10 @@ harnesses, a permission prompt for it.
   one project silently follows the other's permissions.
 - **The path percent-encoded, or mirrored as directories:** hard to read or
   past the file name limit, and one directory per path segment.
+- **Recording the installed tools, logins, or loaded SSH keys:** they
+  change within the environment's life, so the file goes stale, and agents
+  check a tool before relying on it anyway. The file records whether and how
+  agents may install a tool instead.
 - **`git rev-parse --show-toplevel` as the root:** each linked worktree,
   where agents often work, misses the file.
 - **The file below repository instructions:** a repository is written for

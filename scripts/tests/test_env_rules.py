@@ -1,7 +1,7 @@
-"""Tests for the snippet that locates the env-rules file.
+"""Tests for the env-rules skill's shell code.
 
 The `env-rules` instruction reads the file and the `env-rules` skill writes
-it, each with its own copy of the snippet.
+it, each with its own copy of the snippet that locates it.
 """
 
 import os
@@ -14,6 +14,7 @@ import unittest
 ROOT = os.path.join(os.path.dirname(__file__), "..", "..")
 READER = os.path.join(ROOT, ".apm", "instructions", "env-rules.instructions.md")
 WRITER = os.path.join(ROOT, ".apm", "skills", "env-rules", "SKILL.md")
+PROBE = os.path.join(ROOT, ".apm", "skills", "env-rules", "scripts", "probe.sh")
 SHELLS = [sh for sh in ("sh", "bash", "zsh") if shutil.which(sh)]
 
 
@@ -26,6 +27,18 @@ def location_snippet(path: str) -> str:
     return matches[0]
 
 
+def git_env(home: str) -> dict[str, str]:
+    return {
+        **os.environ,
+        "HOME": home,
+        "GIT_CONFIG_NOSYSTEM": "1",
+        "GIT_AUTHOR_NAME": "t",
+        "GIT_AUTHOR_EMAIL": "t@example.com",
+        "GIT_COMMITTER_NAME": "t",
+        "GIT_COMMITTER_EMAIL": "t@example.com",
+    }
+
+
 class EnvRulesLocationTest(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
@@ -33,15 +46,7 @@ class EnvRulesLocationTest(unittest.TestCase):
         self.tmp = os.path.realpath(tmp.name)
         home = os.path.join(self.tmp, "home")
         os.mkdir(home)
-        self.env = {
-            **os.environ,
-            "HOME": home,
-            "GIT_CONFIG_NOSYSTEM": "1",
-            "GIT_AUTHOR_NAME": "t",
-            "GIT_AUTHOR_EMAIL": "t@example.com",
-            "GIT_COMMITTER_NAME": "t",
-            "GIT_COMMITTER_EMAIL": "t@example.com",
-        }
+        self.env = git_env(home)
         self.project = self.repo("a", "project")
         os.makedirs(os.path.join(self.project, "sub", "dir"))
         self.git(self.project, "worktree", "add", "-q", os.path.join(self.tmp, "worktree"))
@@ -103,6 +108,26 @@ class EnvRulesLocationTest(unittest.TestCase):
                     other, rest = self.run_snippet(shell, cwd)
                     self.assertNotEqual(other, path, cwd)
                     self.assertEqual(rest, "It does not exist.\n", cwd)
+
+
+class EnvRulesProbeTest(unittest.TestCase):
+    def test_credentials_in_git_configuration_are_not_printed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            env = git_env(tmp)
+            token = "s3cret-token"
+            for args in (
+                ("init", "-q"),
+                ("remote", "add", "origin", f"https://agent:{token}@example.com/r.git"),
+                ("config", "credential.https://example.com.helper", f"!f() {{ echo password={token}; }}; f"),
+            ):
+                subprocess.run(["git", *args], cwd=tmp, env=env, check=True, capture_output=True)
+            result = subprocess.run(
+                ["sh", PROBE], cwd=tmp, env=env, capture_output=True, text=True
+            )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertNotIn(token, result.stdout + result.stderr)
+        self.assertIn("https://***@example.com/r.git", result.stdout)
+        self.assertIn("credential.https://example.com.helper !f()", result.stdout)
 
 
 if __name__ == "__main__":

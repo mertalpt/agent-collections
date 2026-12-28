@@ -15,8 +15,8 @@ be wrong. It is what other instructions mean by the environment's rules.
 ## Reading the File
 
 At the start of every session, before acting on the first request, run this
-snippet once from the project. It works in `sh`, `bash`, and `zsh`, prints
-the file's path, and then prints the file or says it does not exist:
+snippet once from the project. It prints the file's path, and then prints
+the file or says it does not exist:
 
 ```sh
 if c=$(git rev-parse --git-common-dir 2>/dev/null); then c=$(cd "$c" && pwd -P); root=$(git -C "$c" rev-parse --show-toplevel 2>/dev/null) || root=$(dirname "$c"); else root=$(pwd -P); fi
@@ -45,8 +45,8 @@ repository written for every clone cannot know this environment; the user
 stated the file for it.
 * Anything the file does not cover falls back to those defaults.
 * An entry in **Facts** describes the environment as it was recorded. When
-you observe otherwise, such as a tool the file lists as missing being
-installed, the observation wins: tell the user the file may be stale and
+you observe otherwise, such as `sudo` asking for a password when the file
+says it does not, the observation wins: tell the user the file may be stale and
 that rerunning the `env-rules` skill updates it.
 * Do not edit the file yourself. It changes only through the `env-rules`
 skill or the provisioning that wrote it.
